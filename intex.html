@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sakthikarthikeshwaran N — Embedded Software Engineer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0C1210;
+    --surface:#131C18;
+    --surface-2:#1B2620;
+    --line:#263329;
+    --ink:#E9F1EC;
+    --muted:#8CA097;
+    --signal:#58E6A8;      /* scope-trace phosphor green */
+    --copper:#D68C45;      /* copper trace amber */
+    --signal-soft:rgba(88,230,168,0.10);
+    --copper-soft:rgba(214,140,69,0.12);
+    --display:'IBM Plex Sans Condensed', sans-serif;
+    --body:'IBM Plex Sans', sans-serif;
+    --mono:'IBM Plex Mono', monospace;
+  }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html{ scroll-behavior:smooth; }
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:var(--body); line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{ color:inherit; text-decoration:none; }
+  ::selection{ background:var(--signal); color:#0C1210; }
+  a:focus-visible, button:focus-visible{ outline:2px solid var(--signal); outline-offset:3px; border-radius:3px; }
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; scroll-behavior:auto !important; }
+  }
+  .wrap{ max-width:1080px; margin:0 auto; padding:0 28px; }
+
+  /* ---------- trace spine down the page ---------- */
+  .spine{
+    position:absolute; left:50%; top:0; width:1px; height:100%;
+    background:linear-gradient(180deg, transparent 0%, var(--line) 6%, var(--line) 94%, transparent 100%);
+    z-index:0; pointer-events:none;
+  }
+  .page{ position:relative; }
+
+  /* ---------- nav ---------- */
+  header{
+    position:sticky; top:0; z-index:50;
+    background:rgba(12,18,16,0.85); backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  nav{ display:flex; align-items:center; justify-content:space-between; padding:16px 28px; max-width:1080px; margin:0 auto; }
+  .chip-label{
+    font-family:var(--mono); font-size:13px; color:var(--muted);
+    letter-spacing:0.02em; display:flex; align-items:center; gap:8px;
+  }
+  .chip-label .dot{ width:6px; height:6px; border-radius:50%; background:var(--signal); box-shadow:0 0 0 3px var(--signal-soft); }
+  .nav-links{ display:flex; gap:30px; }
+  .nav-links a{ font-family:var(--mono); font-size:12.5px; color:var(--muted); transition:color .2s ease; }
+  .nav-links a:hover{ color:var(--signal); }
+  .nav-cta{
+    font-family:var(--mono); font-size:12.5px; font-weight:500;
+    padding:8px 16px; border:1px solid var(--signal); color:var(--signal);
+    border-radius:5px; transition:background .2s ease, color .2s ease;
+  }
+  .nav-cta:hover{ background:var(--signal); color:#0C1210; }
+  @media (max-width:720px){ .nav-links{ display:none; } }
+
+  /* ---------- hero ---------- */
+  .hero{ padding:88px 28px 40px; position:relative; }
+  .hero-inner{ max-width:1080px; margin:0 auto; }
+  .eyebrow{
+    font-family:var(--mono); font-size:12.5px; color:var(--signal);
+    margin-bottom:20px; display:block;
+  }
+  h1.name{
+    font-family:var(--display); font-weight:700; font-size:clamp(34px,6vw,58px);
+    line-height:1.05; letter-spacing:-0.01em;
+  }
+  .role{
+    font-family:var(--display); font-weight:600; font-size:clamp(18px,2.4vw,24px);
+    color:var(--copper); margin-top:10px;
+  }
+  .tagline{ margin-top:20px; font-size:16px; color:var(--muted); max-width:600px; }
+  .hero-ctas{ margin-top:32px; display:flex; gap:14px; flex-wrap:wrap; }
+  .btn-primary{
+    font-family:var(--mono); font-size:13.5px; font-weight:500;
+    padding:13px 22px; background:var(--signal); color:#0C1210; border-radius:6px;
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .btn-primary:hover{ transform:translateY(-2px); box-shadow:0 10px 24px rgba(88,230,168,0.22); }
+  .btn-secondary{
+    font-family:var(--mono); font-size:13.5px; padding:13px 22px;
+    border:1px solid var(--line); border-radius:6px; color:var(--ink);
+    transition:border-color .15s ease;
+  }
+  .btn-secondary:hover{ border-color:var(--copper); }
+
+  /* ---------- signature: logic-analyzer capture ---------- */
+  .scope{
+    margin-top:56px; background:var(--surface); border:1px solid var(--line);
+    border-radius:10px; overflow:hidden;
+  }
+  .scope-bar{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:10px 16px; background:var(--surface-2); border-bottom:1px solid var(--line);
+    font-family:var(--mono); font-size:11.5px; color:var(--muted);
+  }
+  .scope-bar .live{ color:var(--signal); display:flex; align-items:center; gap:6px; }
+  .scope-bar .live .blink{ width:6px; height:6px; border-radius:50%; background:var(--signal); animation:blink 1.2s step-end infinite; }
+  @keyframes blink{ 50%{ opacity:0.15; } }
+  .scope-body{ padding:26px 20px 10px; overflow-x:auto; }
+  .scope-body svg{ display:block; min-width:640px; width:100%; height:auto; }
+  .scope-caption{
+    display:flex; justify-content:space-between; padding:10px 16px 14px;
+    font-family:var(--mono); font-size:11px; color:var(--muted); flex-wrap:wrap; gap:6px;
+  }
+
+  /* ---------- section shell ---------- */
+  section{ position:relative; padding:88px 28px; }
+  .section-head{ margin-bottom:44px; }
+  .kicker{
+    font-family:var(--mono); font-size:11.5px; color:var(--copper);
+    letter-spacing:0.05em; display:block; margin-bottom:12px;
+  }
+  h2{ font-family:var(--display); font-weight:700; font-size:clamp(24px,3vw,32px); }
+  .section-sub{ margin-top:10px; color:var(--muted); font-size:14.5px; max-width:560px; }
+
+  /* ---------- about ---------- */
+  .about-text{ max-width:680px; font-size:15.5px; color:#C7D2CC; }
+
+  /* ---------- skills: pinout trays ---------- */
+  .pinout{ display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+  .ic{
+    background:var(--surface); border:1px solid var(--line); border-radius:8px;
+    padding:22px; position:relative;
+  }
+  .ic::before, .ic::after{
+    content:""; position:absolute; left:50%; transform:translateX(-50%);
+    width:28px; height:2px; background:var(--line);
+  }
+  .ic::before{ top:-1px; } .ic::after{ bottom:-1px; }
+  .ic-label{ font-family:var(--mono); font-size:10.5px; color:var(--muted); text-transform:uppercase; letter-spacing:0.06em; }
+  .ic-title{ font-family:var(--display); font-weight:600; font-size:17px; margin-top:6px; }
+  .pins{ margin-top:16px; display:flex; flex-wrap:wrap; gap:7px; }
+  .pin{
+    font-family:var(--mono); font-size:11.5px; padding:5px 10px;
+    background:var(--surface-2); border:1px solid var(--line); border-radius:4px; color:var(--ink);
+  }
+  @media (max-width:800px){ .pinout{ grid-template-columns:1fr 1fr; } }
+  @media (max-width:560px){ .pinout{ grid-template-columns:1fr; } }
+
+  /* ---------- timeline ---------- */
+  .timeline{ display:flex; flex-direction:column; gap:0; }
+  .t-row{ display:grid; grid-template-columns:130px 20px 1fr; gap:0; }
+  .t-date{ font-family:var(--mono); font-size:12px; color:var(--copper); padding-top:4px; }
+  .t-rail{ position:relative; display:flex; justify-content:center; }
+  .t-rail::before{ content:""; position:absolute; top:0; bottom:0; width:1px; background:var(--line); }
+  .t-dot{ position:relative; z-index:1; width:9px; height:9px; border-radius:50%; background:var(--signal); margin-top:6px; box-shadow:0 0 0 4px var(--bg); }
+  .t-content{ padding:0 0 42px 22px; }
+  .t-row:last-child .t-content{ padding-bottom:4px; }
+  .t-role{ font-family:var(--display); font-weight:600; font-size:18px; }
+  .t-org{ font-family:var(--mono); font-size:12.5px; color:var(--muted); margin-top:3px; }
+  .t-list{ margin-top:12px; padding-left:18px; color:#C7D2CC; font-size:14px; display:flex; flex-direction:column; gap:6px; }
+  @media (max-width:600px){
+    .t-row{ grid-template-columns:20px 1fr; }
+    .t-date{ display:none; }
+  }
+
+  /* ---------- certifications ---------- */
+  .cert-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+  .cert{
+    background:var(--surface); border:1px solid var(--line); border-radius:8px;
+    padding:20px; transition:border-color .2s ease;
+  }
+  .cert:hover{ border-color:var(--copper); }
+  .cert-org{ font-family:var(--mono); font-size:11px; color:var(--copper); text-transform:uppercase; letter-spacing:0.04em; }
+  .cert-name{ font-family:var(--display); font-weight:600; font-size:15.5px; margin-top:8px; }
+  @media (max-width:800px){ .cert-grid{ grid-template-columns:1fr 1fr; } }
+  @media (max-width:560px){ .cert-grid{ grid-template-columns:1fr; } }
+
+  /* ---------- projects ---------- */
+  .projects{ display:flex; flex-direction:column; gap:16px; }
+  .project{
+    background:var(--surface); border:1px solid var(--line); border-radius:10px;
+    padding:28px; transition:border-color .2s ease, transform .2s ease;
+  }
+  .project:hover{ border-color:var(--signal); transform:translateY(-2px); }
+  .project-top{ display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap; }
+  .project-title{ font-family:var(--display); font-weight:600; font-size:19px; max-width:560px; }
+  .tag-row{ display:flex; gap:7px; flex-wrap:wrap; }
+  .tag{
+    font-family:var(--mono); font-size:10.5px; padding:4px 9px;
+    background:var(--signal-soft); color:var(--signal); border-radius:4px;
+    text-transform:uppercase; letter-spacing:0.03em;
+  }
+  .project-list{ margin-top:14px; padding-left:18px; color:#C7D2CC; font-size:14px; display:flex; flex-direction:column; gap:7px; }
+
+  /* ---------- education ---------- */
+  .edu-table{ border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+  .edu-row{
+    display:grid; grid-template-columns:1fr 140px 100px;
+    padding:16px 20px; border-bottom:1px solid var(--line);
+    align-items:center; gap:10px;
+  }
+  .edu-row:last-child{ border-bottom:none; }
+  .edu-school{ font-weight:500; font-size:14.5px; }
+  .edu-degree{ font-family:var(--mono); font-size:12px; color:var(--muted); margin-top:3px; }
+  .edu-year{ font-family:var(--mono); font-size:12.5px; color:var(--muted); }
+  .edu-score{ font-family:var(--mono); font-size:13px; color:var(--copper); text-align:right; }
+  @media (max-width:640px){
+    .edu-row{ grid-template-columns:1fr; gap:4px; }
+    .edu-score{ text-align:left; }
+  }
+
+  /* ---------- contact / footer ---------- */
+  .contact-card{
+    background:var(--surface); border:1px solid var(--line); border-radius:12px;
+    padding:44px; text-align:center;
+  }
+  .contact-card h2{ max-width:520px; margin:0 auto; }
+  .contact-links{ margin-top:28px; display:flex; justify-content:center; gap:14px; flex-wrap:wrap; }
+  .contact-links a{
+    font-family:var(--mono); font-size:13px; padding:11px 20px;
+    border:1px solid var(--line); border-radius:6px; transition:border-color .2s ease, color .2s ease;
+  }
+  .contact-links a:hover{ border-color:var(--signal); color:var(--signal); }
+  footer{ border-top:1px solid var(--line); padding:28px; text-align:center; }
+  .footer-note{ font-family:var(--mono); font-size:12px; color:var(--muted); }
+
+  /* ---------- reveal ---------- */
+  .reveal{ opacity:0; transform:translateY(16px); transition:opacity .6s ease, transform .6s ease; }
+  .reveal.in{ opacity:1; transform:translateY(0); }
+
+  @media (max-width:760px){
+    section{ padding:60px 20px; }
+    .hero{ padding:56px 20px 30px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+  <div class="spine" aria-hidden="true"></div>
+
+  <header>
+    <nav>
+      <div class="chip-label"><span class="dot"></span>SAKTHIKARTHIKESHWARAN&nbsp;N</div>
+      <div class="nav-links">
+        <a href="#about">About</a>
+        <a href="#skills">Skills</a>
+        <a href="#experience">Experience</a>
+        <a href="#projects">Projects</a>
+        <a href="#education">Education</a>
+      </div>
+      <a href="#contact" class="nav-cta">Contact</a>
+    </nav>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-inner">
+      <span class="eyebrow">// firmware &amp; embedded systems</span>
+      <h1 class="name">Sakthikarthikeshwaran N</h1>
+      <div class="role">Embedded Software Engineer</div>
+      <p class="tagline">Building firmware around microcontrollers, real-time protocols, and the wires that connect them — from UART bytes to CAN frames to RTOS tasks.</p>
+      <div class="hero-ctas">
+        <a href="#projects" class="btn-primary">View projects</a>
+        <a href="#contact" class="btn-secondary">Get in touch</a>
+      </div>
+
+      <!-- signature: logic analyzer capture of a UART byte -->
+      <div class="scope reveal">
+        <div class="scope-bar">
+          <span>logic_analyzer.trace — CH0 / UART TX</span>
+          <span class="live"><span class="blink"></span>CAPTURING</span>
+        </div>
+        <div class="scope-body">
+          <svg viewBox="0 0 640 150" xmlns="http://www.w3.org/2000/svg">
+            <!-- grid -->
+            <g stroke="#263329" stroke-width="1">
+              <line x1="0" y1="30" x2="640" y2="30"/>
+              <line x1="0" y1="80" x2="640" y2="80"/>
+              <line x1="0" y1="130" x2="640" y2="130"/>
+            </g>
+            <!-- digital waveform: idle-high, start bit low, 8 data bits, stop bit high -->
+            <path d="M0,30 L20,30 L20,80 L60,80 L60,30 L100,30 L100,80 L140,80 L140,30 L180,30 L180,80 L220,80 L220,30
+                     L260,30 L260,80 L300,80 L300,30 L340,30 L340,80 L380,80 L380,30 L420,30 L420,80 L460,80 L460,30
+                     L500,30 L500,80 L540,80 L540,30 L580,30 L580,30 L640,30"
+                  fill="none" stroke="#58E6A8" stroke-width="2.5"
+                  stroke-dasharray="1400" stroke-dashoffset="1400">
+              <animate attributeName="stroke-dashoffset" from="1400" to="0" dur="2.6s" fill="freeze" begin="0.2s"/>
+            </path>
+            <!-- bit labels -->
+            <g font-family="IBM Plex Mono, monospace" font-size="10" fill="#8CA097">
+              <text x="30" y="112">START</text>
+              <text x="72" y="112">D0</text>
+              <text x="112" y="112">D1</text>
+              <text x="152" y="112">D2</text>
+              <text x="192" y="112">D3</text>
+              <text x="232" y="112">D4</text>
+              <text x="272" y="112">D5</text>
+              <text x="312" y="112">D6</text>
+              <text x="352" y="112">D7</text>
+              <text x="415" y="112">STOP</text>
+            </g>
+          </svg>
+        </div>
+        <div class="scope-caption">
+          <span>baud: 9600</span>
+          <span>byte: 0x53 ("S")</span>
+          <span>parity: none</span>
+          <span>frame: 8N1</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="kicker">// about</span>
+        <h2>Firmware from the register level up</h2>
+      </div>
+      <p class="about-text reveal">Enthusiastic and self-motivated embedded software engineer with a working knowledge of C, C++, Python, data structures, Linux, RTOS, TCP/IP, and socket programming. Comfortable writing firmware for microcontrollers and communication protocols including UART, I2C, SPI, and CAN, with hands-on time on both hardware assembly lines and the code that runs on the boards they build. Looking to contribute to the design and development of embedded products, from board bring-up through protocol-level debugging.</p>
+    </div>
+  </section>
+
+  <!-- SKILLS -->
+  <section id="skills">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="kicker">// pinout</span>
+        <h2>Skills, by category</h2>
+        <p class="section-sub">Grouped the way they'd sit on a datasheet — not a ranked list, just what's wired up.</p>
+      </div>
+      <div class="pinout reveal">
+        <div class="ic">
+          <span class="ic-label">U1</span>
+          <div class="ic-title">Languages</div>
+          <div class="pins">
+            <span class="pin">C</span><span class="pin">C++</span><span class="pin">Embedded C</span>
+            <span class="pin">Python</span><span class="pin">Data Structures</span><span class="pin">Shell Scripting</span>
+          </div>
+        </div>
+        <div class="ic">
+          <span class="ic-label">U2</span>
+          <div class="ic-title">OS &amp; Networking</div>
+          <div class="pins">
+            <span class="pin">Linux</span><span class="pin">RTOS</span>
+            <span class="pin">TCP/IP</span><span class="pin">Socket Programming</span>
+          </div>
+        </div>
+        <div class="ic">
+          <span class="ic-label">U3</span>
+          <div class="ic-title">Microcontrollers</div>
+          <div class="pins">
+            <span class="pin">ARM7 (LPC2129)</span><span class="pin">STM32</span>
+            <span class="pin">ESP32</span><span class="pin">ESP8266</span>
+          </div>
+        </div>
+        <div class="ic">
+          <span class="ic-label">U4</span>
+          <div class="ic-title">Communication Protocols</div>
+          <div class="pins">
+            <span class="pin">UART</span><span class="pin">I2C</span><span class="pin">SPI</span><span class="pin">CAN</span>
+          </div>
+        </div>
+        <div class="ic">
+          <span class="ic-label">U5</span>
+          <div class="ic-title">Tools</div>
+          <div class="pins">
+            <span class="pin">Keil IDE</span>
+          </div>
+        </div>
+        <div class="ic">
+          <span class="ic-label">U6</span>
+          <div class="ic-title">Working style</div>
+          <div class="pins">
+            <span class="pin">Team collaboration</span><span class="pin">Adaptability</span>
+            <span class="pin">Strong work ethic</span><span class="pin">Quick learner</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EXPERIENCE / TIMELINE -->
+  <section id="experience">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="kicker">// timeline</span>
+        <h2>Experience &amp; training</h2>
+        <p class="section-sub">In order, same as it happened on the ground.</p>
+      </div>
+      <div class="timeline reveal">
+        <div class="t-row">
+          <div class="t-date">Jun – Aug 2024</div>
+          <div class="t-rail"><div class="t-dot"></div></div>
+          <div class="t-content">
+            <div class="t-role">Assembly &amp; Testing</div>
+            <div class="t-org">BSH Home Appliance — washing machine manufacturing unit</div>
+            <ul class="t-list">
+              <li>Worked on assembly of electronic control units in washing machines</li>
+              <li>Assisted in testing and quality inspection of modules</li>
+              <li>Gained exposure to embedded systems in consumer appliances</li>
+            </ul>
+          </div>
+        </div>
+        <div class="t-row">
+          <div class="t-date">Jan – Mar 2025</div>
+          <div class="t-rail"><div class="t-dot"></div></div>
+          <div class="t-content">
+            <div class="t-role">Soldering Technician</div>
+            <div class="t-org">VPG Sensors</div>
+            <ul class="t-list">
+              <li>Performed PCB soldering and component-level assembly</li>
+              <li>Ensured reliable electrical connections during production</li>
+              <li>Gained hands-on experience with electronic components</li>
+            </ul>
+          </div>
+        </div>
+        <div class="t-row">
+          <div class="t-date">Jun 2025 – Feb 2026</div>
+          <div class="t-rail"><div class="t-dot"></div></div>
+          <div class="t-content">
+            <div class="t-role">Advanced Embedded System Course</div>
+            <div class="t-org">Vector India Pvt. Ltd.</div>
+            <ul class="t-list">
+              <li>Hands-on training with ARM and 8051 architectures</li>
+              <li>Built proficiency in C and C++ for embedded applications</li>
+              <li>Covered UART, I2C, SPI, CAN, socket programming, and TCP/IP for embedded networking</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CERTIFICATIONS -->
+  <section id="certifications">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="kicker">// certified</span>
+        <h2>Certifications</h2>
+      </div>
+      <div class="cert-grid reveal">
+        <div class="cert">
+          <div class="cert-org">Pantech Solutions Pvt. Ltd.</div>
+          <div class="cert-name">Master Class on Embedded Driver Development</div>
+        </div>
+        <div class="cert">
+          <div class="cert-org">Oracle APEX User Group</div>
+          <div class="cert-name">Oracle APEX — Foundation Level Course</div>
+        </div>
+        <div class="cert">
+          <div class="cert-org">ICT Academy</div>
+          <div class="cert-name">AWS Cloud Solution Architect Associate</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROJECTS -->
+  <section id="projects">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="kicker">// builds</span>
+        <h2>Projects</h2>
+      </div>
+      <div class="projects reveal">
+        <div class="project">
+          <div class="project-top">
+            <div class="project-title">Smart E-Vehicle Wireless Charging System Using RFID and IoT</div>
+            <div class="tag-row"><span class="tag">Arduino</span><span class="tag">RFID</span><span class="tag">IoT</span></div>
+          </div>
+          <ul class="project-list">
+            <li>Designed a wireless EV charging system on Arduino Uno (ATmega328P) in Embedded C for automated, contactless charging</li>
+            <li>Added RFID-based authentication for secure access and IR sensors for vehicle detection and automatic activation/deactivation</li>
+            <li>Built a copper coil-based wireless power transfer module with IoT monitoring, plus testing and debugging for reliability</li>
+          </ul>
+        </div>
+        <div class="project">
+          <div class="project-top">
+            <div class="project-title">Sign Language to Text Conversion Using Machine Learning</div>
+            <div class="tag-row"><span class="tag">ML</span><span class="tag">ASL</span><span class="tag">Accessibility</span></div>
+          </div>
+          <ul class="project-list">
+            <li>Built a gesture recognition system converting sign language into readable text for hearing- and speech-impaired users</li>
+            <li>Created and trained a custom ASL character dataset, improving accuracy through dataset optimization and input tuning</li>
+            <li>Integrated Hunspell for word suggestion and text correction to sharpen output usability</li>
+          </ul>
+        </div>
+        <div class="project">
+          <div class="project-top">
+            <div class="project-title">CAN-Based Security and Access Control System</div>
+            <div class="tag-row"><span class="tag">ARM7</span><span class="tag">CAN Bus</span><span class="tag">RFID</span></div>
+          </div>
+          <ul class="project-list">
+            <li>Built a three-node CAN-based access control system in Embedded C for real-time authentication</li>
+            <li>Implemented firmware on ARM7 with an RFID module, sending authentication data over CAN for centralized verification</li>
+            <li>Developed gate control and alerting from CAN messages, enabling automatic access and unauthorized-entry detection</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EDUCATION -->
+  <section id="education">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="kicker">// education</span>
+        <h2>Education</h2>
+      </div>
+      <div class="edu-table reveal">
+        <div class="edu-row">
+          <div>
+            <div class="edu-school">P.S.R Engineering College, Sivakasi</div>
+            <div class="edu-degree">B.E — Electronics and Communication Engineering</div>
+          </div>
+          <div class="edu-year">2020 – 2024</div>
+          <div class="edu-score">CGPA 7.8</div>
+        </div>
+        <div class="edu-row">
+          <div>
+            <div class="edu-school">Govt. Higher Secondary School, Chatrapatti</div>
+            <div class="edu-degree">HSC</div>
+          </div>
+          <div class="edu-year">2019 – 2020</div>
+          <div class="edu-score">53%</div>
+        </div>
+        <div class="edu-row">
+          <div>
+            <div class="edu-school">Govt. Higher Secondary School, Chatrapatti</div>
+            <div class="edu-degree">SSLC</div>
+          </div>
+          <div class="edu-year">2017 – 2018</div>
+          <div class="edu-score">86%</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <div class="wrap">
+      <div class="contact-card reveal">
+        <span class="kicker">// contact</span>
+        <h2>Let's talk about firmware</h2>
+        <p class="section-sub" style="margin-left:auto; margin-right:auto;">Open to embedded software and firmware development roles.</p>
+        <div class="contact-links">
+          <a href="mailto:sakthikarthideep@gmail.com">sakthikarthideep@gmail.com</a>
+          <a href="tel:+917339278747">+91 73392 78747</a>
+          <a href="https://www.linkedin.com/in/sakthikarthikeshwaran-n-a470203b6" target="_blank" rel="noopener">LinkedIn ↗</a>
+          <a href="https://github.com/sakthikarthi86" target="_blank" rel="noopener">GitHub ↗</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-note">Tamil Nadu, India · Tamil &amp; English</div>
+  </footer>
+</div>
+
+<script>
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+    });
+  }, { threshold: 0.12 });
+  revealEls.forEach(el => io.observe(el));
+</script>
+
+</body>
+</html>
